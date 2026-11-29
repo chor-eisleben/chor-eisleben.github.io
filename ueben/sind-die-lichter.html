@@ -149,17 +149,28 @@ function ensureAudio(){
 let audTok=0;
 function audioPlay(){
   ensureAudio();
-  const tok=++audTok, els=Object.values(AUD), t0=Date.now();
-  els.forEach(el=>{ el.playbackRate=tempo; try{ el.currentTime=startOffset; }catch(e){} });
-  const go=()=>{   // erst starten, wenn alle Stimmen geladen und positioniert sind - dann gleichzeitig (kein Knacken durch Nachladen/Nachziehen)
-    if(tok!==audTok || !playing) return;
-    if(!els.every(el=>el.readyState>=3 && !el.seeking) && Date.now()-t0<20000){ document.getElementById('playBtn').textContent='⏳'; setTimeout(go,60); return; }
-    document.getElementById('playBtn').textContent='⏸';
-    els.forEach(el=>el.play().catch(()=>{}));
+  const tok=++audTok, els=Object.values(AUD), t0=Date.now(), btn=document.getElementById('playBtn');
+  els.forEach(el=>{ el.playbackRate=tempo; });
+  const start=()=>{   // alle Stimmen positionieren, dann gleichzeitig starten (kein Knacken durch Nachladen/Nachziehen)
+    els.forEach(el=>{ el.pause(); try{ el.currentTime=startOffset; }catch(e){} });
+    const t1=Date.now();
+    const go2=()=>{
+      if(tok!==audTok || !playing) return;
+      if(!els.every(e=>e.readyState>=3 && !e.seeking) && Date.now()-t1<6000){ setTimeout(go2,40); return; }
+      btn.textContent='⏸'; els.forEach(e=>{ e.muted=false; e.play().catch(()=>{}); });
+    };
+    go2();
   };
+  const go=()=>{
+    if(tok!==audTok || !playing) return;
+    if(els.every(e=>e.readyState>=3) || Date.now()-t0>8000){ start(); return; }
+    btn.textContent='⏳'; setTimeout(go,60);
+  };
+  // stumm anspielen, damit iPhone/iPad (Ladestart erst nach play()) die Aufnahmen holen; danach sauber gemeinsam starten
+  els.forEach(e=>{ if(e.readyState<3){ e.muted=true; const p=e.play(); if(p&&p.catch) p.catch(()=>{}); } });
   go();
 }
-function audioPause(){ audTok++; Object.values(AUD).forEach(el=>el.pause()); }
+function audioPause(){ audTok++; Object.values(AUD).forEach(el=>{ el.pause(); el.muted=false; }); }
 function audioSync(){   // Spuren gemeinsam halten (Abweichung > 40 ms nachziehen)
   if(!audRef) return; if(Object.values(AUD).some(e=>e.paused||e.seeking||e.readyState<3)) return; const t=audRef.currentTime;
   Object.values(AUD).forEach(el=>{ if(el!==audRef && Math.abs(el.currentTime-t)>0.09){ try{ el.currentTime=t; }catch(e){} } });
