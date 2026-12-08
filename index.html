@@ -544,6 +544,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .set-seg{display:flex;gap:6px;flex-wrap:wrap}
 .set-btnrow{display:flex;gap:8px;flex-wrap:wrap}
 details.set-faq{border-top:1px solid var(--line);padding:10px 0}
+.hb-kat{font-size:.78rem;font-weight:700;color:var(--primary);text-transform:none;margin:14px 0 2px;letter-spacing:.02em}
 details.set-faq summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--navy)}
 details.set-faq div{font-size:.84rem;color:#555;line-height:1.5;margin-top:6px}
 /* Persönliche Anzeige-Optionen */
@@ -1477,6 +1478,12 @@ html.dark a:focus-visible,html.dark button:focus-visible{outline-color:rgba(120,
       <div id="konsole-stats" style="font-size:.85rem;color:#555;line-height:1.8"></div>
     </div>
     </div>
+    <div class="konsole-pane" id="kp-uebestat">
+    <div class="konsole-section">
+      <div class="konsole-title">🎧 Übe-Statistik – wer übt was</div>
+      <div id="uebestat-box"></div>
+    </div>
+    </div>
     <div class="konsole-pane" id="kp-daten">
     <div class="konsole-section">
       <div class="konsole-title">🗑️ Automatisches Löschen</div>
@@ -1684,6 +1691,7 @@ html.dark a:focus-visible,html.dark button:focus-visible{outline-color:rgba(120,
       <button class="km" data-g="app" data-kp="benutzer" onclick="konsoleNav('benutzer')">👥 Benutzer</button>
       <button class="km" data-g="app" data-kp="sicherheit" onclick="konsoleNav('sicherheit')">🔑 Sicherheit</button>
       <button class="km" data-g="daten" data-kp="uebersicht" onclick="konsoleNav('uebersicht')">📊 Übersicht</button>
+      <button class="km" data-g="daten" data-kp="uebestat" onclick="konsoleNav('uebestat')">🎧 Übe-Statistik</button>
       <button class="km" data-g="daten" data-kp="datenpflege" onclick="konsoleNav('datenpflege')">🩺 Datenpflege</button>
       <button class="km" data-g="daten" data-kp="daten" onclick="konsoleNav('daten')">💾 Daten &amp; Backup</button>
       </div>
@@ -1872,13 +1880,59 @@ html.dark a:focus-visible,html.dark button:focus-visible{outline-color:rgba(120,
       <button class="btn btn-primary" onclick="installPWA()">📲 Installieren / Anleitung</button>
       <div id="es-installed" style="font-size:.8rem;color:#27ae60;margin-top:8px"></div>
     </div>
-    <div class="card">
-      <div class="card-title">💡 Kurz erklärt</div>
-      <details class="set-faq"><summary>Wie sage ich zu einem Termin zu oder ab?</summary><div>Auf der Startseite bei „Nächste Termine" oder unter <strong>Termine</strong> auf ✅ Komme, ❌ Komme nicht oder ❓ Vielleicht tippen. Du kannst deine Antwort jederzeit ändern.</div></details>
-      <details class="set-faq"><summary>Wie melde ich mich von einer Probe ab?</summary><div>Startseite → <strong>Abmelden</strong> (oder bei „Nächste Probe"). Für Urlaub trägst du unter „Abwesenheit" einen Zeitraum ein – dann zählst du automatisch als abwesend.</div></details>
-      <details class="set-faq"><summary>Was bedeuten ✅ „kann ich" und 🆘 „Hilfe" bei den Liedern?</summary><div>Damit zeigst du der Chorleitung, welche Lieder du sicher singst und wo du noch Unterstützung brauchst. Unter „Mein Jahr" siehst du deinen Lern-Stand.</div></details>
-      <details class="set-faq"><summary>Ich bekomme keine Benachrichtigungen</summary><div>Prüfe unter „Mitteilungen", ob sie aktiv sind. Auf dem iPhone muss die App zuerst über „Teilen → Zum Home-Bildschirm" installiert sein. Wurde die Erlaubnis einmal abgelehnt, hilft nur die Einstellung im Browser bzw. Gerät – die Anleitung steht dort.</div></details>
-      <details class="set-faq"><summary>Ich habe mein Passwort vergessen</summary><div>Auf der Anmeldeseite „Passwort vergessen?" antippen – du bekommst einen Link per E-Mail. Alternativ meldet sich die Chorleitung bei dir.</div></details>
+    <div class="card" id="hb-card">
+      <div class="card-title">📖 Handbuch – so funktioniert die App</div>
+      <input id="hb-such" class="fl-input" type="search" placeholder="🔍 Suchen, z. B. „Urlaub“, „Noten“, „Push“" oninput="hbFilter(this.value)" style="margin-bottom:6px">
+      <div id="hb-leer" style="display:none;font-size:.84rem;color:#888;padding:10px 0">Dazu steht noch nichts im Handbuch. Frag gern die Chorleitung – die Kontakte stehen unten.</div>
+
+      <div class="hb-kat">🏠 Start &amp; Zusagen</div>
+      <details class="set-faq"><summary>Was sehe ich auf der Startseite?</summary><div>Oben stehen Ankündigungen der Chorleitung, darunter „Für dich offen“ (Termine, Umfragen und Terminfindungen, auf die du noch nicht geantwortet hast), die nächste Probe mit Ort und Liedern, die nächsten Termine und ggf. der Probe-Rückblick („Was lief gut?“ / „Was wiederholen wir?“). Unter Einstellungen → 🏠 Startseite kannst du einzelne Kacheln ausblenden.</div></details>
+      <details class="set-faq"><summary>Wie sage ich zu einem Termin zu oder ab?</summary><div>Auf der Startseite bei „Für dich offen“ oder unter <strong>Termine</strong> auf ✅ (komme), ❓ (vielleicht) oder ❌ (komme nicht) tippen. Die Schnelltaste <strong>📆 Zu-/Absagen</strong> oben auf der Startseite zeigt alle offenen Termine auf einmal. Du kannst deine Antwort jederzeit ändern. Steht eine Rückmeldefrist dabei, antworte bitte bis dahin.</div></details>
+      <details class="set-faq"><summary>Wie melde ich mich von einer Probe ab?</summary><div>Startseite → Schnelltaste <strong>🙋 Abmelden</strong> → „❌ Für diese Probe abmelden“. Kommst du doch, tippst du dort auf „↩ Doch dabei“.</div></details>
+      <details class="set-faq"><summary>Ich bin länger weg (Urlaub, Krankheit) – was tun?</summary><div><strong>Mehr → 🏖️ Abwesenheit</strong>: Zeitraum „Von“ und „Bis“ eintragen und auf „＋ Eintragen“ tippen. Du zählst dann bei allen Proben und Terminen in dieser Zeit automatisch als „nicht da“ und musst nicht jede Probe einzeln absagen. Im Urlaubskalender darunter siehst du, wer wann weg ist.</div></details>
+      <details class="set-faq"><summary>Was ist „Mein Jahr“?</summary><div>Startseite → <strong>📊 Mein Jahr</strong>: dein persönlicher Überblick – deine Anwesenheit der letzten 12 Monate und dein Lern-Stand bei den Liedern (✅ kann ich / 🆘 Hilfe).</div></details>
+
+      <div class="hb-kat">🎵 Lieder &amp; Noten</div>
+      <details class="set-faq"><summary>Was bedeuten die Zeichen bei den Liedern?</summary><div>📄 Noten öffnen (PDF) · 🎤 Übeseite (Stimmcoach) zum Mitsingen · 🎧 Hörbeispiele und Übungsvideos (blau hinterlegt = es gibt eins für deine Stimme) · 🎼 Starttöne anhören. Der farbige Punkt zeigt, wie lange das Lied nicht mehr geprobt wurde.</div></details>
+      <details class="set-faq"><summary>Was bedeuten ✅ „kann ich“ und 🆘 „Hilfe“?</summary><div>Damit zeigst du der Chorleitung, welche Lieder du sicher singst und wo du noch Unterstützung brauchst. Nochmal antippen nimmt die Auswahl zurück. Deinen Stand siehst du unter „📊 Mein Jahr“.</div></details>
+      <details class="set-faq"><summary>Was heißt „🔶 Wackelt noch – bitte üben“?</summary><div>Die Chorleitung hat das Lied als noch unsicher markiert, oft mit den Takten oder der Stimme, die geübt werden sollen. Der Hinweis steht auch auf der Übeseite des Liedes.</div></details>
+      <details class="set-faq"><summary>Wie bekomme ich alle Noten auf einmal?</summary><div>Unter <strong>Lieder</strong> unten auf <strong>📖 Liederheft als PDF</strong> tippen. Die App setzt die Noten der angezeigten Lieder mit Deckblatt, Inhaltsverzeichnis und Seitenzahlen zu einem Heft zusammen (dauert bis zu einer Minute).</div></details>
+      <details class="set-faq"><summary>Die Noten sehen verschoben oder zu klein aus</summary><div>Die PDF mit zwei Fingern größer ziehen oder das Handy quer halten. Sitzt eine Seite wirklich schief, gib der Chorleitung Bescheid – dann wird die Datei ersetzt.</div></details>
+      <details class="set-faq"><summary>Wie schlage ich ein Lied vor?</summary><div><strong>Lieder → 🎁 Wünsche</strong>: Titel eintragen, Sommer ☀️ oder Winter ❄️ wählen und ggf. „Chorsatz vorhanden“ ankreuzen, dann „🎵 Wunsch einreichen“.</div></details>
+
+      <div class="hb-kat">🎤 Übeseite (Stimmcoach)</div>
+      <details class="set-faq"><summary>Wie übe ich meine Stimme?</summary><div>Bei einem Lied auf <strong>🎤</strong> tippen. Oben deine Stimme wählen und ▶ drücken. Mit „Gesang/Klavier“ schaltest du zwischen gesungenen Chorstimmen und Klavier um. Den Liedtext hörst und siehst du, wenn du in der App angemeldet bist.</div></details>
+      <details class="set-faq"><summary>Kann ich langsamer üben oder eine Stelle wiederholen?</summary><div><strong>Tempo</strong>: unten von 50 % bis 110 % einstellen. <strong>Stelle wiederholen</strong>: am Anfang der Stelle auf die A–B-Taste tippen, am Ende nochmal – der Abschnitt läuft dann in Schleife; nochmal tippen beendet sie. Eine Note im Notenblatt antippen spielt ab dieser Stelle.</div></details>
+      <details class="set-faq"><summary>Wie bekomme ich meinen Anfangston?</summary><div>Die Taste <strong>🎵</strong> (Einsatzton) spielt erst den Akkord, dann den Ton deiner Stimme. Bei den Liedern in der App findest du außerdem 🎼 Starttöne.</div></details>
+      <details class="set-faq"><summary>Nur meine Stimme hören oder sie leiser machen?</summary><div>„🎚 Regler“ antippen: Dort hat jede Stimme einen Lautstärkeregler, <strong>S</strong> (nur diese Stimme) und <strong>M</strong> (stumm). So kannst du z. B. deine eigene Stimme stumm schalten und zu den anderen dazusingen.</div></details>
+      <details class="set-faq"><summary>Noten größer, alle Stimmen oder nur eine Zeile?</summary><div>Mit <strong>A+</strong> und <strong>A−</strong> werden die Noten größer oder kleiner. Im Stimmen-Feld zeigt „Alle Stimmen“ die Partitur. „Notenblatt“ zeigt das ganze Lied und scrollt mit, „Zeile im Spieler“ nur die aktuelle Zeile, „Noten aus“ blendet sie aus.</div></details>
+      <details class="set-faq"><summary>Üben ohne Internet</summary><div>Auf der Übeseite auf <strong>⬇ Offline</strong> tippen („Lied auf diesem Gerät speichern“). Danach funktioniert das Lied auch ohne Netz, z. B. unterwegs.</div></details>
+      <details class="set-faq"><summary>Eine Stelle klappt bei mir nicht – wem sage ich das?</summary><div>Auf der Übeseite <strong>🆘 wackelt</strong> antippen. Hast du vorher mit A–B einen Abschnitt gewählt, werden genau diese Takte gemeldet, sonst der aktuelle Takt. Die Chorleitung sieht deine Meldung. Nochmal antippen nimmt sie zurück.</div></details>
+
+      <div class="hb-kat">📆 Termine, Umfragen &amp; Kalender</div>
+      <details class="set-faq"><summary>Termine im Handy-Kalender haben</summary><div><strong>Termine → 🔄 Kalender abonnieren</strong> (oder Einstellungen → 🔔 Mitteilungen). Einmal einrichten – danach erscheinen alle Proben und Termine automatisch im Kalender und bleiben aktuell. „📥 Als .ics“ lädt dagegen nur einmalig eine Datei herunter.</div></details>
+      <details class="set-faq"><summary>Wo finde ich vergangene Termine?</summary><div>Unter <strong>Termine</strong> oben zwischen „Anstehend“, „Kalender“ und „Vergangen“ wechseln. Mit „🎹 Proben“ / „🎤 Auftritte“ filterst du.</div></details>
+      <details class="set-faq"><summary>Wie stimme ich bei Umfragen und Terminfindungen ab?</summary><div><strong>Mehr → 📊 Umfragen</strong>. Bei Umfragen deine Antwort antippen (manchmal sind mehrere erlaubt). Bei Terminfindungen für jeden Datumsvorschlag ✅ passt, ❓ vielleicht oder ❌ passt nicht wählen – die beste Option wird markiert. Offene Abstimmungen stehen auch auf der Startseite unter „Für dich offen“.</div></details>
+
+      <div class="hb-kat">👥 Chor</div>
+      <details class="set-faq"><summary>Wie erreiche ich andere Mitglieder?</summary><div><strong>Mehr → 👥 Mitglieder</strong>: Dort stehen alle Mitglieder mit Stimme. Über die Symbole kannst du anrufen, per WhatsApp schreiben oder die Adresse in der Navigation öffnen (sofern hinterlegt).</div></details>
+      <details class="set-faq"><summary>Chorkasse, Organigramm, Kommentare</summary><div>Alles unter <strong>Mehr</strong>: 💰 Chorkasse zeigt den Kassenstand und die Buchungen, 🏛️ Organigramm wer im Chor wofür zuständig ist, unter 💬 Kommentare kann jede*r etwas für alle schreiben – allgemein oder zu einem bestimmten Thema.</div></details>
+      <details class="set-faq"><summary>Plakate verteilen – wie geht das?</summary><div><strong>Mehr → 📋 Plakate</strong>: Standort antippen und „Übernehmen“, wenn du dort ein Plakat aufhängst. 🟠 = noch offen, 🟢 = übernommen. Neue Orte trägst du mit „＋ Standort“ ein. Die Liste pflegen alle gemeinsam.</div></details>
+
+      <div class="hb-kat">👤 Mein Konto &amp; Einstellungen</div>
+      <details class="set-faq"><summary>Name, Telefon oder Adresse ändern</summary><div><strong>Mehr → ⚙️ Einstellungen → 👤 Konto</strong>: Anzeigename (erscheint bei Zusagen und Kommentaren) und deine Kontaktdaten. Nur du kannst deinen Eintrag ändern.</div></details>
+      <details class="set-faq"><summary>Passwort ändern oder vergessen</summary><div>Ändern: Einstellungen → 👤 Konto → „🔒 Passwort ändern“. Vergessen: auf der Anmeldeseite „Passwort vergessen?“ antippen – du bekommst einen Link per E-Mail. Klappt das nicht, hilft die Chorleitung.</div></details>
+      <details class="set-faq"><summary>Wie lege ich ein Konto an?</summary><div>Auf der Anmeldeseite „Registrieren“ wählen. Wichtig: die E-Mail-Adresse verwenden, die in der Mitgliederliste des Chors hinterlegt ist – sonst wird das Konto nicht angenommen. Passwort mindestens 8 Zeichen.</div></details>
+      <details class="set-faq"><summary>Schrift größer, dunkles Design</summary><div>Einstellungen → <strong>🎨 Darstellung</strong>: Schriftgröße (Normal, Groß, Sehr groß), Design (Hell, Dunkel, Automatisch), kompakte Ansicht und weniger Bewegung.</div></details>
+      <details class="set-faq"><summary>Mit welcher Seite startet die App?</summary><div>Einstellungen → <strong>🏠 Startseite</strong>: Startseite wählen (Start, Lieder, Proben oder Termine) und Kacheln ein- oder ausblenden.</div></details>
+      <details class="set-faq"><summary>Meine gespeicherten Daten ansehen</summary><div>Einstellungen → 👤 Konto → „⬇️ Meine Daten herunterladen“: Du bekommst alle Daten, die die App zu dir gespeichert hat, als Datei.</div></details>
+
+      <div class="hb-kat">🔔 Benachrichtigungen &amp; App</div>
+      <details class="set-faq"><summary>Push-Benachrichtigungen einschalten</summary><div>Einstellungen → <strong>🔔 Mitteilungen</strong> → „Benachrichtigungen aktivieren“ und erlauben. Darunter wählst du, wobei du benachrichtigt wirst (Termine, Proben &amp; Absagen, Liedwünsche, Kommentare, Umfragen, Ankündigungen), dann „💾 Speichern“. Mit „🧪 Test an mich“ prüfst du, ob es ankommt.</div></details>
+      <details class="set-faq"><summary>Ich bekomme keine Benachrichtigungen</summary><div>Prüfe unter „Mitteilungen“, ob sie aktiv sind, und schick dir einen Test. Auf dem <strong>iPhone</strong> funktioniert Push nur, wenn die App über „Teilen → Zum Home-Bildschirm“ installiert wurde und von dort geöffnet wird. Wurde die Erlaubnis einmal abgelehnt, muss sie in den Einstellungen des Browsers bzw. Handys wieder erlaubt werden.</div></details>
+      <details class="set-faq"><summary>Die App aufs Handy holen (installieren)</summary><div>Ganz oben in diesem Reiter auf „📲 Installieren / Anleitung“ tippen. <strong>iPhone</strong>: in Safari öffnen → Teilen-Symbol → „Zum Home-Bildschirm“. <strong>Android</strong>: in Chrome das Menü ⋮ → „App installieren“ bzw. „Zum Startbildschirm hinzufügen“. Danach startet die App wie eine normale App.</div></details>
+      <details class="set-faq"><summary>Etwas wirkt veraltet oder hängt</summary><div>Weiter unten in diesem Reiter auf „🔄 App neu laden &amp; Speicher leeren“ tippen. Du bleibst dabei angemeldet. Hilft das nicht: App ganz schließen und neu öffnen.</div></details>
+      <details class="set-faq"><summary>Funktioniert die App ohne Internet?</summary><div>Teilweise: Zuletzt geladene Inhalte bleiben sichtbar, die App zeigt dann einen Offline-Hinweis mit Stand. Zusagen und Änderungen brauchen Internet. Übeseiten kannst du gezielt fürs Offline-Üben speichern (siehe „Üben ohne Internet“).</div></details>
     </div>
     <div class="card" id="es-contact-card" style="display:none">
       <div class="card-title">📞 Fragen?</div>
@@ -1918,6 +1972,7 @@ html.dark a:focus-visible,html.dark button:focus-visible{outline-color:rgba(120,
       <button class="sheet-link" onclick="bnavMore('umfragen')"><span class="si">📊</span>Umfragen</button>
       <button class="sheet-link" onclick="bnavMore('plakate')"><span class="si">📋</span>Plakate</button>
       <button class="sheet-link" onclick="bnavMore('kommentare')"><span class="si">💬</span>Kommentare</button>
+      <button class="sheet-link" onclick="openHilfe()"><span class="si">❓</span>Hilfe</button>
     </div>
     <div class="sheet-label sheet-user" style="display:none">👤 Ich</div>
     <div class="sheet-grid">
@@ -2537,6 +2592,20 @@ function applyHomePref(){
   try{ if(sessionStorage.getItem('chor_home_done')) return; sessionStorage.setItem('chor_home_done','1'); }catch(e){}
   const h=getPrefs().home; if(h && h!=='start') showPageByName(h);
 }
+// Handbuch-Suche: Fragen filtern, Treffer aufklappen, leere Themen ausblenden
+function hbFilter(q){
+  const box=document.getElementById('hb-card'); if(!box) return;
+  const norm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss');
+  const words=norm(q).split(/\s+/).filter(Boolean); let hits=0;
+  // Suchtext je Frage = Thema + Frage + Antwort; erst alle Wörter, sonst wenigstens eins
+  const items=[]; let kat=''; [...box.children].forEach(n=>{ if(n.classList.contains('hb-kat')) kat=n.textContent; else if(n.matches('details.set-faq')) items.push({d:n,t:norm(kat+' '+n.textContent)}); });
+  const score=it=>words.filter(w=>it.t.includes(w)).length;
+  const need=!words.length?0:(items.some(it=>score(it)===words.length)?words.length:1);
+  items.forEach(it=>{ const ok=!words.length||score(it)>=need; it.d.style.display=ok?'':'none'; if(ok) hits++; it.d.open=!!words.length&&ok&&hits<=3; });
+  box.querySelectorAll('.hb-kat').forEach(k=>{ let n=k.nextElementSibling, any=false; while(n&&!n.classList.contains('hb-kat')){ if(n.tagName==='DETAILS'&&n.style.display!=='none') any=true; n=n.nextElementSibling; } k.style.display=any?'':'none'; });
+  const leer=document.getElementById('hb-leer'); if(leer) leer.style.display=hits?'none':'';
+}
+function openHilfe(){ closeMoreSheet(); showPage('einstellungen'); esNav('hilfe'); setTimeout(()=>{ const c=document.getElementById('hb-card'); if(c) c.scrollIntoView({block:'start'}); },60); }
 function esNav(id){
   document.querySelectorAll('#set-tabs .stab').forEach(b=>b.classList.toggle('active', b.getAttribute('data-es')===id));
   document.querySelectorAll('#p-einstellungen .set-pane').forEach(p=>p.classList.toggle('active', p.id==='es-'+id));
@@ -3378,7 +3447,7 @@ function buildTbl(songs){
   const _mob=isMobileView();
   const _rows=songs.map(s=>{
     const openLink = s.pdf?`<a href="${esc(s.pdf)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:1.15rem" title="Noten öffnen">📄</a>`:'';
-    const uebenLink = s.uebe?`<a href="${esc(s.uebe)}" target="_blank" rel="noopener" style="text-decoration:none;font-size:1.1rem" title="Stimmcoach – Üben">🎤</a>`:'';
+    const uebenLink = s.uebe?`<a href="${esc(s.uebe)}" ${((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)?'':'target="_blank" rel="noopener"'} style="text-decoration:none;font-size:1.1rem" title="Stimmcoach – Üben">🎤</a>`:'';
     const hasHoer = _hoerHasAny(s);
     const hoerMine = hasHoer && _hoerHasMine(s);
     const hoerBtn = (hasHoer||canEdit)?`<button onclick="openHoer('${s.id}')" style="background:${hoerMine?'#dbe8fb':'none'};border:none;${hoerMine?'border-radius:8px;':''}cursor:pointer;font-size:1.05rem;padding:0 ${hoerMine?'4px':'1px'}" title="${hoerMine?'Hörbeispiel für deine Stimme vorhanden':'Hörbeispiele &amp; Übungsvideos'}">🎧</button>`:'';
@@ -3550,7 +3619,16 @@ function uebenRowHtml(s){
   const btn=(val,label,on,off)=>`<button class="ueb-pill" onclick="setUeben('${esc(s.id)}','${val}')" style="border:1px solid ${my===val?on:'#d5dbe3'};background:${my===val?on:'transparent'};color:${my===val?'#fff':'#777'};font-weight:${my===val?'700':'500'}">${label}</button>`;
   let h=`<div class="ueb-row">${btn('kann','✅ kann ich','#27ae60')}${btn('hilfe','🆘 Hilfe','#e67e22')}`;
   if(uebenLeitung()){ const c=uebenCounts(s.id); if(c.kann||c.hilfe) h+=`<span onclick="showUebenDetail('${esc(s.id)}')" style="font-size:.68rem;color:#888;cursor:pointer;text-decoration:underline dotted" title="Wer? (antippen)">${c.kann?'✅ '+c.kann:''}${c.kann&&c.hilfe?' · ':''}${c.hilfe?'<b style="color:#e67e22">🆘 '+c.hilfe+'</b>':''}</span>`; }
-  return h+'</div>';
+  // Wackler: Chorleitung markiert (alle sehen es); gemeldete Stellen der Mitglieder sieht die Leitung
+  const w=wackler[s.id];
+  if(uebenLeitung()){
+    h+=`<button class="ueb-pill" onclick="setWackler('${esc(s.id)}')" title="Als wackelig markieren – alle sehen es in der App und auf der Übe-Seite" style="border:1px solid ${w?'#d35400':'#d5dbe3'};background:${w?'#d35400':'transparent'};color:${w?'#fff':'#777'};font-weight:${w?'700':'500'}">🔶 wackelt</button>`;
+    const ue=uebeIdOf(s), mel=ue&&wacklerMeldungen[ue]?Object.keys(wacklerMeldungen[ue]).length:0;
+    if(mel) h+=`<span onclick="showWacklerMeldungen('${esc(s.id)}')" style="font-size:.68rem;color:#c0392b;cursor:pointer;text-decoration:underline dotted" title="Gemeldete Stellen (antippen)">📍 ${mel} Stelle${mel>1?'n':''}</span>`;
+  }
+  h+='</div>';
+  if(w) h+=`<div style="font-size:.74rem;color:#b34700;background:#fff3e6;border:1px solid #f5c99a;border-radius:7px;padding:3px 8px;margin-top:4px">🔶 Wackelt noch – bitte üben${w.text?': <b>'+esc(w.text)+'</b>':''}</div>`;
+  return h;
 }
 async function setUeben(id,val){
   if(!currentUser) return;
@@ -3561,7 +3639,17 @@ async function setUeben(id,val){
   else { uebenStatus[id][uid]=val; dbPut('ueben/'+encodeURIComponent(id)+'/'+uid, val).catch(e=>console.warn(e)); }
   renderLieder();
 }
-function uebenSummaryHtml(){
+function uebenSummaryHtml(){ return wacklerSummaryHtml()+uebenHilfeSummaryHtml(); }
+// Für alle: Lieder, die laut Chorleitung noch wackeln
+function wacklerSummaryHtml(){
+  if(!currentUser || liederView==='archiv') return '';
+  const rows=[];
+  (D&&D.seasons||[]).forEach(se=>(se.songs||[]).forEach(s=>{ if(s.archived) return; const w=wackler[s.id]; if(w) rows.push({n:s.name,t:w.text||'',ts:w.ts||0}); }));
+  if(!rows.length) return '';
+  rows.sort((a,b)=>b.ts-a.ts);
+  return `<div style="background:#fff3e6;border:1px solid #f5c99a;border-radius:10px;padding:9px 12px;margin-bottom:12px;font-size:.82rem"><strong style="color:#b34700">🔶 Das wackelt noch – bitte üben:</strong> ${rows.map(r=>`<span style="display:inline-block;margin:2px 8px 0 0">${esc(r.n)}${r.t?' <span style="color:#8a5a2b">('+esc(r.t)+')</span>':''}</span>`).join('')}</div>`;
+}
+function uebenHilfeSummaryHtml(){
   // Nur für den Admin, in der Admin-Ansicht UND bei eingeschaltetem Bearbeiten-Modus (nicht für Mitglieder mit Einzelrechten)
   if(!(canPin()&&adminMode&&editMode) || liederView==='archiv') return '';
   const rows=[];
@@ -3580,6 +3668,75 @@ function showUebenDetail(id){
     return Object.keys(by).sort().map(v=>'  '+v+': '+by[v].sort().join(', ')).join('\n')||'  –';
   };
   alert('„'+(song?song.name:'Lied')+'"\n\n🆘 Brauchen Hilfe:\n'+grp('hilfe')+'\n\n✅ Können es:\n'+grp('kann'));
+}
+
+// ===== WACKLER: Chorleitung markiert wackelige Lieder (alle sehen es), Mitglieder melden Stellen auf der Übe-Seite =====
+// Daten: wackler/<songId> = {text, uebe, ts, von} (lesen alle, schreiben Leitung)
+//        wacklerMeldungen/<uebeId>/<uid> = {takte, stimme, ts} (schreibt das Mitglied auf der Übe-Seite, lesen nur Leitung)
+let wackler={}, wacklerMeldungen={};
+async function loadWackler(){ const d=await dbGet('wackler',{}); if(d!==undefined) wackler=d||{}; }
+async function loadWacklerMeldungen(){ try{ const d=await dbGet('wacklerMeldungen',{}); if(d!==undefined) wacklerMeldungen=d||{}; }catch(e){} }
+// Übe-Seiten-Kennung aus dem 🎤-Link, z. B. https://doelaudate.github.io/ueben/gaudete.html -> gaudete
+function uebeIdOf(s){ const m=String((s&&s.uebe)||'').match(/\/ueben\/([^\/?#]+)\.html/); return m?decodeURIComponent(m[1]):''; }
+async function setWackler(id){
+  if(!uebenLeitung()) return;
+  const song=findSongById(id); if(!song) return;
+  if(wackler[id]){
+    if(!confirm('„'+song.name+'“ nicht mehr als wackelig markieren?')) return;
+    delete wackler[id]; await dbDel('wackler/'+encodeURIComponent(id)).catch(e=>console.warn(e));
+  } else {
+    const t=prompt('Was wackelt bei „'+song.name+'“?\n(z. B. „T. 12–16 Alt“ – leer lassen = ganzes Lied)','');
+    if(t===null) return;
+    const p=currentUserProfile||{};
+    const o={text:t.trim().slice(0,120), uebe:uebeIdOf(song), ts:Date.now(), von:((p.vorname||'')+' '+(p.nachname||'')).trim()||p.username||''};
+    wackler[id]=o; await dbPut('wackler/'+encodeURIComponent(id), o).catch(e=>console.warn(e));
+  }
+  renderLieder();
+}
+function _uebeNameOf(uid){ const m=_matchMemberByProfile(uid,''); const p=userprofilesCache&&userprofilesCache[uid]; return m?(shortName(m.vorname,m.nachname)||memberName(m)):(p?((p.vorname||'')+' '+(p.nachname||'')).trim()||p.username||'?':'?'); }
+function _uebeVoiceOf(uid){ const m=_matchMemberByProfile(uid,''); return (m&&m.stimme)||''; }
+function showWacklerMeldungen(id){
+  if(!uebenLeitung()) return;
+  const song=findSongById(id); const ue=uebeIdOf(song); const o=(ue&&wacklerMeldungen[ue])||{};
+  const rows=Object.entries(o).map(([uid,r])=>'  • '+_uebeNameOf(uid)+(_uebeVoiceOf(uid)?' ('+_uebeVoiceOf(uid)+')':'')+': '+(r.takte?'Takt '+r.takte:'ganzes Lied')+(r.stimme?' – '+r.stimme:'')+(r.ts?' · '+new Date(r.ts).toLocaleDateString('de-DE'):''));
+  alert('„'+(song?song.name:'Lied')+'“ – gemeldete Stellen:\n\n'+(rows.join('\n')||'  –'));
+}
+
+// ===== ÜBE-STATISTIK (Konsole, nur Admin): wer übt was wie lange =====
+// Daten: uebenutzung/<uid>/<uebeId> = {sek, mal, zuletzt, tage:{JJJJ-MM-TT: sek}} – schreibt die Übe-Seite des angemeldeten Mitglieds
+let uebeStatZeit='30';
+async function renderUebeStat(){
+  const el=document.getElementById('uebestat-box'); if(!el) return;
+  if(!canPin()){ el.innerHTML='<div class="empty">Nur für Admins.</div>'; return; }
+  el.innerHTML='<div style="color:#888;font-size:.85rem">⏳ Lade …</div>';
+  let data={}; try{ data=await dbGet('uebenutzung',{})||{}; }catch(e){ el.innerHTML='<div class="empty">Konnte nicht laden: '+esc(e.message||e)+'</div>'; return; }
+  await loadWacklerMeldungen();
+  if(!userprofilesCache||!Object.keys(userprofilesCache).length){ try{ userprofilesCache=await loadUserProfiles()||{}; }catch(e){} }
+  // Liednamen je Übe-Seite aus der Liederliste
+  const liedName={}; (D&&D.seasons||[]).forEach(se=>(se.songs||[]).forEach(s=>{ const u=uebeIdOf(s); if(u&&!liedName[u]) liedName[u]=s.name; }));
+  const nameLied=u=>liedName[u]||u;
+  const tage=uebeStatZeit==='alle'?null:+uebeStatZeit; const ab=tage?new Date(Date.now()-tage*864e5).toISOString().slice(0,10):'';
+  const sekIn=r=>{ if(!tage) return r.sek||0; let s=0; Object.entries(r.tage||{}).forEach(([d,v])=>{ if(d>=ab) s+=v||0; }); return s; };
+  const fmtMin=s=>s<60?(s?'<1':'0'):Math.round(s/60)+'';
+  const pers=[]; const lied={};
+  Object.entries(data).forEach(([uid,songs])=>{
+    let sum=0, last=0; const list=[];
+    Object.entries(songs||{}).forEach(([ue,r])=>{ const s=sekIn(r||{}); if(s>0){ sum+=s; list.push([ue,s]); (lied[ue]=lied[ue]||{sek:0,n:0}).sek+=s; lied[ue].n++; } last=Math.max(last,(r&&r.zuletzt)||0); });
+    if(sum>0||!tage) pers.push({uid,name:_uebeNameOf(uid),stimme:_uebeVoiceOf(uid),sum,last,list:list.sort((a,b)=>b[1]-a[1])});
+  });
+  pers.sort((a,b)=>b.sum-a.sum||a.name.localeCompare(b.name,'de'));
+  const sel=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${[['7','7 Tage'],['30','30 Tage'],['90','3 Monate'],['alle','gesamt']].map(([v,l])=>`<button class="btn btn-sm" style="${uebeStatZeit===v?'background:#2563b5;color:#fff':'background:#eef1f5;color:#1d4e96'}" onclick="uebeStatZeit='${v}';renderUebeStat()">${l}</button>`).join('')}</div>`;
+  const liedRows=Object.entries(lied).sort((a,b)=>b[1].sek-a[1].sek).map(([u,v])=>`<tr><td>${esc(nameLied(u))}</td><td style="text-align:right">${fmtMin(v.sek)} min</td><td style="text-align:right">${v.n}</td></tr>`).join('');
+  const persRows=pers.map(p=>`<tr><td><strong>${esc(p.name)}</strong>${p.stimme?' <span style="color:#888;font-size:.75rem">'+esc(p.stimme)+'</span>':''}</td><td style="text-align:right;white-space:nowrap">${fmtMin(p.sum)} min</td><td style="font-size:.78rem;color:#555">${p.list.map(([u,s])=>esc(nameLied(u))+' '+fmtMin(s)+'′').join(' · ')||'–'}</td><td style="font-size:.75rem;color:#888;white-space:nowrap">${p.last?new Date(p.last).toLocaleDateString('de-DE'):'–'}</td></tr>`).join('');
+  const mel=[]; Object.entries(wacklerMeldungen||{}).forEach(([u,o])=>Object.entries(o||{}).forEach(([uid,r])=>mel.push({lied:nameLied(u),name:_uebeNameOf(uid),stimme:_uebeVoiceOf(uid),takte:r.takte||'',ts:r.ts||0})));
+  mel.sort((a,b)=>b.ts-a.ts);
+  const melRows=mel.map(m=>`<tr><td>${esc(m.lied)}</td><td>${m.takte?'Takt '+esc(m.takte):'ganzes Lied'}</td><td>${esc(m.name)}${m.stimme?' <span style="color:#888;font-size:.75rem">'+esc(m.stimme)+'</span>':''}</td><td style="font-size:.75rem;color:#888">${m.ts?new Date(m.ts).toLocaleDateString('de-DE'):''}</td></tr>`).join('');
+  const tb='width:100%;border-collapse:collapse;font-size:.82rem';
+  el.innerHTML=sel+
+    `<div style="font-weight:600;margin:6px 0">Nach Liedern</div>`+(liedRows?`<table class="tbl" style="${tb}"><tr><th style="text-align:left">Lied</th><th style="text-align:right">Übezeit</th><th style="text-align:right">Personen</th></tr>${liedRows}</table>`:'<div class="empty">Noch keine Übezeit in diesem Zeitraum.</div>')+
+    `<div style="font-weight:600;margin:14px 0 6px">Nach Personen</div>`+(persRows?`<table class="tbl" style="${tb}"><tr><th style="text-align:left">Name</th><th style="text-align:right">Übezeit</th><th style="text-align:left">Lieder</th><th>zuletzt</th></tr>${persRows}</table>`:'<div class="empty">–</div>')+
+    `<div style="font-weight:600;margin:14px 0 6px">📍 Gemeldete wackelige Stellen</div>`+(melRows?`<table class="tbl" style="${tb}"><tr><th style="text-align:left">Lied</th><th style="text-align:left">Stelle</th><th style="text-align:left">Wer</th><th></th></tr>${melRows}</table>`:'<div class="empty">Keine Meldungen.</div>')+
+    `<div style="font-size:.72rem;color:#999;margin-top:12px">Gezählt wird nur, wer in der App angemeldet ist und auf der Übe-Seite tatsächlich abspielt (Gesang oder Klavier). Die Mitglieder sehen auf der Übe-Seite einen Hinweis darauf.</div>`;
 }
 
 // ===== HÖRBEISPIELE (mehrere Aufnahmen/Links pro Stimme + Übungsvideos) =====
@@ -6045,6 +6202,7 @@ function konsoleNav(id){
     }
   }catch(e){}
   if(id==='gast') renderGastAdmin();
+  if(id==='uebestat') renderUebeStat();
   if(id==='organigramm') renderOrgAdmin();
   if(id==='saisons') renderSaisonAdmin();
   if(id==='datenpflege') renderDatenpflege();
@@ -8562,7 +8720,7 @@ function printSetliste(terminId, itemsOverride){
       .noprint{margin-bottom:18px}
       .noprint button{font-size:1rem;padding:8px 18px;border:0;border-radius:8px;background:#2563b5;color:#fff;cursor:pointer}
     </style></head><body>
-    <div class="noprint"><button onclick="window.print()">🖨️ Drucken</button></div>
+    <div class="noprint"><button onclick="window.print()">🖨️ Drucken</button> <button style="background:#eef1f5;color:#1d4e96" onclick="try{window.close()}catch(e){}setTimeout(function(){location.href='https://doelaudate.github.io/'},250)">✕ Schließen</button></div>
     <h1>${esc(t.titel||'Setliste')}</h1>
     <div class="date">📅 ${dateStr}${t.uhrzeit?' · '+esc(t.uhrzeit)+' Uhr':''}</div>
     <ul>${rows}</ul>
@@ -9880,6 +10038,8 @@ async function _loadAllImpl(){
     dbGet('settings/rueckblick',null).then(s=>{ if(s!==undefined) rueckblickSetting=s; }),
     dbGet('organigramm',null).then(o=>{ if(o!==undefined) organigramm=o; }),
     loadUeben(),
+    loadWackler(),
+    loadWacklerMeldungen(),
     loadProbenotizen(),
     loadAppSettings(),
     loadUserProfiles().then(p=>{ userprofilesCache=p||{}; }).catch(()=>{})
@@ -9967,6 +10127,17 @@ if('serviceWorker' in navigator){
     });
   }).catch(function(e){ console.warn('SW error',e); });
 }
+</script>
+<!-- To-do-Link ins Cockpit: nur für Admins sichtbar (= Martin), Ziel ist zusätzlich login-geschützt -->
+<a id="mw-todo-link" href="https://mw-cockpit.web.app/#todos" target="_blank" rel="noopener" title="Meine To-dos" aria-label="Meine To-dos" hidden style="position:fixed;left:12px;bottom:84px;z-index:2147483000;width:42px;height:42px;border-radius:50%;background:#1f2937;color:#fff;align-items:center;justify-content:center;font-size:20px;line-height:1;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.35);opacity:.9">✅</a>
+<script>
+(function(){
+  var a=document.getElementById('mw-todo-link'); if(!a) return;
+  setInterval(function(){
+    var ok=false; try{ ok = typeof currentUserProfile!=='undefined' && !!currentUserProfile && currentUserProfile.isAdmin===true; }catch(e){}
+    if(a.hidden===ok){ a.hidden=!ok; a.style.display=ok?'flex':'none'; }
+  },2000);
+})();
 </script>
 </body>
 </html>
